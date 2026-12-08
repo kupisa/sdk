@@ -37,16 +37,21 @@ carries the content of the site between the site and the repository.
 
 | Command | What it does |
 |---|---|
-| `kupisa connect` | Asks for the host name of a site and for your SSH key, tries the connection and remembers the site with what it is: its uid, name, region, language, theme and enabled modules. The first site connected is the selected one. |
-| `kupisa info` | Asks the selected site what it is now, remembers it and writes it out. `push` and `content/push` ask it too, so it stays as the site is. |
+| `kupisa connect [--content=<package>]` | Asks for the host name of a site and for your SSH key, tries the connection and remembers the site with what it is: its uid, name, region, language, theme and enabled modules. The first site connected is the selected one. `--content` gives the site a package of content of its own, `content/<package>/` (see below); connected again without it, the site keeps the one it has. |
+| `kupisa info` | Asks the selected site what it is now, remembers it and writes it out, with the directory of its content. `push` and `content/push` ask it too, so it stays as the site is. |
 | `kupisa switch [<host>]` | Selects another connected site: the one named, or one of the list it shows. |
 | `kupisa disconnect <host>` | Forgets a connected site. |
 | `kupisa push` | Makes the themes and modules on the selected site the same as in the repository, once: uploads what is new or changed, deletes what is gone. |
 | `kupisa dev` | Does the same, then watches the files and uploads every change as soon as it is saved, until Ctrl+C. Open `https://<site>/dev/on` in your browser, logged in, and the page reloads on every change (`/dev/off` stops that). |
-| `kupisa content/pull` | Writes the content of the selected site (its pages, menus, terms, pictures and areas) into `content/` of the repository, in place of what it holds: a package of files, a file per record, each known by its `uid`. |
-| `kupisa content/push` | Brings the selected site to `content/`: a record the site has by its `uid` is updated, one it does not have is created, and the site tells what it did. A package with an error changes nothing. `--dry-run` only tells what would change; `--delete` also removes the pages, terms, menus and files of the site that `content/` does not hold. |
+| `kupisa content/pull` | Writes the content of the selected site (its pages, menus, terms, pictures and areas) into `content/` of the repository, or its package there, in place of what it holds: a package of files, a file per record, each known by its `uid`. |
+| `kupisa content/push` | Brings the selected site to `content/`, or its package there: a record the site has by its `uid` is updated, one it does not have is created, and the site tells what it did. A package with an error changes nothing. `--dry-run` only tells what would change; `--delete` also removes the pages, terms, menus and files of the site that `content/` does not hold. |
 
 - `push`, `dev`, `info` and the `content` commands take `--site=<host>` to work on another connected site without selecting it.
+- A repository whose theme serves several sites, each with content of its own (a shop in Slovak and one in Czech),
+  keeps a package per site in `content/`: `kupisa connect --content=sk` connects a site with `content/sk/`, and
+  `content/pull` and `content/push` then work on that directory only, leaving the packages of the other sites
+  alone, here and on the server. Connect the staging and the live copy of one site with the same package. A
+  site connected without `--content` uses `content/` itself, as a repository of one site does.
 - `push` and `dev` never touch `content/`, and the `content` commands never touch `themes/` and `modules/`. What
   else is kept in `content/` (notes of your own) stays in the repository and is uploaded with the package, but the
   site reads `site.json`, `media.json`, `media/`, `pages/`, `menus/` and `terms/` only.

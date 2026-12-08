@@ -39,6 +39,7 @@ class InfoController extends UploadController
             'theme'        => $info['theme'],
             'core modules' => implode(', ', $info['modules']['core']) ?: 'none',
             'modules'      => implode(', ', $info['modules']['regular']) ?: 'none',
+            'content'      => $remote->contentDirectory() . '/',
         ];
 
         $this->stdout("{$remote->host}\n", Console::BOLD);

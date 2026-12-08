@@ -20,13 +20,24 @@ class Remote
     ];
 
     /**
-     * @param string $host The host name of the site, which is the address of its server too.
-     * @param string $key  The path of the private SSH key, as it was typed (`~/.ssh/id_ed25519`).
+     * @param string      $host    The host name of the site, which is the address of its server too.
+     * @param string      $key     The path of the private SSH key, as it was typed (`~/.ssh/id_ed25519`).
+     * @param string|null $package The package of content of the site under `content/`, null for `content/` itself.
      */
     public function __construct(
         public readonly string $host,
         public readonly string $key,
+        public readonly string|null $package = null,
     ) {
+    }
+
+    /**
+     * The directory of the package of content of the site in the repository, and on the server under the
+     * directory of the repository.
+     */
+    public function contentDirectory(): string
+    {
+        return Files::content($this->package);
     }
 
     /**
@@ -90,20 +101,24 @@ class Remote
     }
 
     /**
-     * Makes `content/` on the server the same as the one of the current directory, like {@see upload()} does
-     * with the themes and modules, which it leaves alone.
+     * Makes the package of content of the site on the server the same as the one of the current directory, like
+     * {@see upload()} does with the themes and modules, which it leaves alone, and so the packages of other sites.
      *
      * @param string|null $client The directory under `sites/` the repository is, null for `sites/` itself.
      * @return array{int, string} The exit code and everything rsync wrote.
      */
     public function uploadContent(string|null $client): array
     {
+        $directory = $this->contentDirectory();
+        $parents   = $this->package === null ? [] : ['--include=/' . Files::CONTENT . '/'];
+
         return $this->rsync([
             '--times',
             '--delete',
             '--exclude=.DS_Store',
-            '--include=/' . Files::CONTENT . '/',
-            '--include=/' . Files::CONTENT . '/**',
+            ...$parents,
+            "--include=/$directory/",
+            "--include=/$directory/**",
             '--exclude=*',
             './',
             $this->target($client),
@@ -118,7 +133,17 @@ class Remote
      */
     public function importContent(string|null $client, array $options): int
     {
-        return Process::show([...$this->sshCommand(), 'content', 'import', $this->host, $client ?? '.', ...$options]);
+        $command = [
+            ...$this->sshCommand(),
+            'content',
+            'import',
+            $this->host,
+            $client ?? '.',
+            ...($this->package === null ? [] : [$this->package]),
+            ...$options,
+        ];
+
+        return Process::show($command);
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace kupisa\cli\controllers;
 
 use kupisa\cli\Config;
+use kupisa\cli\Files;
 use kupisa\cli\Remote;
 use yii\console\Controller;
 use yii\console\ExitCode;
@@ -16,12 +17,33 @@ class ConnectController extends Controller
     private const DEFAULT_KEY = '~/.ssh/id_ed25519';
 
     /**
+     * @var string|null The package of content of the site, the directory under `content/` it is kept in
+     * (`--content=sk` for `content/sk/`), for a repository whose theme serves several sites with content of
+     * their own. A site connected without one uses `content/` itself, or the package it was given before.
+     */
+    public string|null $content = null;
+
+    /**
+     * @inheritdoc
+     */
+    public function options($actionID): array
+    {
+        return [...parent::options($actionID), 'content'];
+    }
+
+    /**
      * Asks for the site and the SSH key, tries the connection and remembers the site.
      */
     public function actionIndex(): int
     {
         if (!is_dir('themes') && !is_dir('modules')) {
             $this->stderr("Run this in the root of your repository, where themes/ and modules/ are.\n", Console::FG_RED);
+
+            return ExitCode::USAGE;
+        }
+
+        if ($this->content !== null && !preg_match(Files::PACKAGE_PATTERN, $this->content)) {
+            $this->stderr("The name of a package of content is lowercase letters, digits, - and _ only.\n", Console::FG_RED);
 
             return ExitCode::USAGE;
         }
@@ -55,7 +77,14 @@ class ConnectController extends Controller
         $this->stdout("OK\n", Console::FG_GREEN);
 
         $config->add($host, $key, $info);
+
+        if ($this->content !== null) {
+            $config->setPackage($host, $this->content);
+        }
+
         $config->save();
+
+        $this->stdout('Its content is ' . Files::content($config->package($host)) . "/.\n");
 
         $this->stdout($config->current === $host ?
             "$host is the selected site.\n" :

@@ -66,7 +66,9 @@ For particular sites, make it `Visibility::Private` and name the `uid` of each o
   categories or tags, belongs to the theme itself, in its `models/`, with its list and its page in the views of
   the theme (see "A kind of page of its own" in `docs/theme.md`); a module is made for it only when the site keeps
   it whatever its theme.
-- The content of the site lives in `content/` of this repository, as the package `docs/content.md` describes.
+- The content of the site lives in `content/` of this repository, as the package `docs/content.md` describes. A
+  repository whose theme serves several sites keeps a package per site, `content/<package>/` (`content/sk/`):
+  `vendor/bin/kupisa info` names the one of the selected site, and the `content` commands work on it only.
 - The namespace of a class is its path from the `sites` directory of the platform, which this repository is
   cloned into. The `AGENTS.md` of this repository names the prefix: with the prefix `sites\acme`, the theme
   `paris` is `sites\acme\themes\paris\Theme` in `themes/paris/Theme.php`, and the module `realizations` is

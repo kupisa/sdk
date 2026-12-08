@@ -39,7 +39,7 @@ abstract class UploadController extends Controller
             return null;
         }
 
-        return new Remote($host, $config->sites[$host]['key']);
+        return new Remote($host, $config->sites[$host]['key'], $config->package($host));
     }
 
     /**

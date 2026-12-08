@@ -16,6 +16,12 @@ content/
   terms/blog_category.json     the terms of a taxonomy as a tree, one file per taxonomy
 ```
 
+A repository whose theme serves several sites, each with content of its own (a shop in Slovak and one in Czech),
+keeps a package per site, each in a directory of `content/` (`content/sk/`, `content/cz/`) laid out as above.
+The site is given its package when it is connected (`vendor/bin/kupisa connect --content=sk`), and the
+`content` commands then work on that package of the selected site. The staging and the live copy of one site
+are connected with the same package. `vendor/bin/kupisa info` names the package of the selected site.
+
 ## How a push works
 
 - **A record is known by its `uid`**, never by an id and never by the name of its file. A record the site has

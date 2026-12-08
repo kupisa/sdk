@@ -14,11 +14,26 @@ class Files
     /** The directories a repository keeps its themes and modules in, mirrored on the server. */
     public const KINDS = ['themes', 'modules'];
 
-    /** The directory a repository keeps the content of its site in, as a package of files. */
+    /**
+     * The directory a repository keeps the content of its site in, as a package of files, or the packages of its
+     * sites in, each in a directory of its own (`content/sk/`), when its theme serves several sites.
+     */
     public const CONTENT = 'content';
+
+    /** What the name of a package of content may be: lowercase letters, digits, `-` and `_`. */
+    public const PACKAGE_PATTERN = '/^[a-z0-9][a-z0-9_-]*$/';
 
     /** What a package of content is made of, in that directory; anything else there is the repository's own. */
     public const CONTENT_PARTS = ['pages', 'menus', 'terms', 'media', 'media.json', 'site.json'];
+
+    /**
+     * The directory of a package of content: `content/<package>` for a site that has a package of its own,
+     * `content` itself for one that has none.
+     */
+    public static function content(string|null $package): string
+    {
+        return $package === null ? self::CONTENT : self::CONTENT . "/$package";
+    }
 
     /**
      * The directory of the repository under `sites/` of the platform: the name of its directory on this

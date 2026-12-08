@@ -11,7 +11,8 @@ use yii\helpers\FileHelper;
 
 /**
  * Carries the content of the selected site (its pages, menus, terms, pictures, areas) between the site and
- * `content/` of this repository, where it is a package of files (see the README).
+ * `content/` of this repository, or the package of the site in it (`content/sk/`), where it is a package of files
+ * (see the README).
  */
 class ContentController extends UploadController
 {
@@ -30,7 +31,7 @@ class ContentController extends UploadController
     }
 
     /**
-     * Brings the site to `content/`: uploads the package and imports it. What the site has by its uid is
+     * Brings the site to its package of content: uploads the package and imports it. What the site has by its uid is
      * updated, what it does not have is created, and a package with an error changes nothing; the site tells
      * what it did.
      */
@@ -42,13 +43,15 @@ class ContentController extends UploadController
             return ExitCode::USAGE;
         }
 
-        if (!is_dir(Files::CONTENT)) {
-            $this->stderr("There is no content/ directory to push. `kupisa content/pull` writes the one of the site.\n", Console::FG_RED);
+        $directory = $remote->contentDirectory();
+
+        if (!is_dir($directory)) {
+            $this->stderr("There is no $directory/ directory to push. `kupisa content/pull` writes the one of the site.\n", Console::FG_RED);
 
             return ExitCode::USAGE;
         }
 
-        $this->stdout("Uploading content/ to {$remote->host}\n", Console::BOLD);
+        $this->stdout("Uploading $directory/ to {$remote->host}\n", Console::BOLD);
 
         [$exitCode, $output] = $remote->uploadContent(Files::client());
 
@@ -67,7 +70,7 @@ class ContentController extends UploadController
     }
 
     /**
-     * Writes the content of the site into `content/`, in place of the package it holds: every record of the
+     * Writes the content of the site into its package, in place of what the package holds: every record of the
      * site with its uid, so what is changed here and pushed changes that record.
      */
     public function actionPull(): int
@@ -80,8 +83,9 @@ class ContentController extends UploadController
 
         $this->stdout("Downloading the content of {$remote->host}\n", Console::BOLD);
 
-        $archive  = sys_get_temp_dir() . '/kupisa-content-' . uniqid() . '.tar';
-        $exitCode = $remote->exportContent($archive);
+        $directory = $remote->contentDirectory();
+        $archive   = sys_get_temp_dir() . '/kupisa-content-' . uniqid() . '.tar';
+        $exitCode  = $remote->exportContent($archive);
 
         if ($exitCode !== 0) {
             $this->stderr("The download failed.\n", Console::FG_RED);
@@ -91,7 +95,7 @@ class ContentController extends UploadController
         }
 
         // Unpacked next to the package first, so a download that cannot be read leaves the package as it was.
-        $unpacked = Files::CONTENT . '/.pull-' . uniqid();
+        $unpacked = "$directory/.pull-" . uniqid();
 
         FileHelper::createDirectory($unpacked);
 
@@ -99,7 +103,7 @@ class ContentController extends UploadController
         unlink($archive);
 
         foreach (Files::CONTENT_PARTS as $part) {
-            $path = Files::CONTENT . "/$part";
+            $path = "$directory/$part";
 
             is_dir($path) ? FileHelper::removeDirectory($path) : @unlink($path);
 
@@ -110,7 +114,7 @@ class ContentController extends UploadController
 
         FileHelper::removeDirectory($unpacked);
 
-        $this->stdout("The content was written to content/.\n", Console::FG_GREEN);
+        $this->stdout("The content was written to $directory/.\n", Console::FG_GREEN);
 
         return ExitCode::OK;
     }
